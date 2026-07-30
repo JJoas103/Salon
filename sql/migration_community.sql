@@ -1,15 +1,3 @@
--- =====================================================================
--- 커뮤니티 기능 반영 마이그레이션
---
--- 이미 데이터가 들어있는 기존 salu DB에 적용하는 스크립트입니다.
--- DB를 새로 만드는 경우에는 schema.sql 하나만 실행하면 되므로
--- 이 파일은 실행할 필요가 없습니다.
---
--- 실행: mysql -u root -p salu < sql/migration_community.sql
--- =====================================================================
-
-USE salu;
-
 -- ---------- Posts : 커뮤니티 기능용 컬럼 추가 ----------
 -- PostVO 에 추가된 imageUrl / salonId / likeCount / dislikeCount 에 대응
 ALTER TABLE Posts
@@ -30,3 +18,68 @@ CREATE TABLE post_likes (
     FOREIGN KEY (post_id) REFERENCES Posts(post_id),
     FOREIGN KEY (user_id) REFERENCES Users(user_id)
 );
+
+-- ------------salons 테이블 위도, 경도 추가 --------------
+ALTER TABLE salons
+    add column latitude decimal(10, 7),  -- 위도
+    add column longitude decimal(10, 7); -- 경도
+
+-- ---------- Posts : 신고/자동블라인드 기능용 컬럼 추가 ----------
+ALTER TABLE Posts
+    ADD COLUMN report_count INT DEFAULT 0 AFTER dislike_count,
+    ADD COLUMN status ENUM('visible', 'blinded') DEFAULT 'visible' AFTER report_count;
+
+-- ---------- post_reports : 게시글 신고 ----------
+CREATE TABLE post_reports (
+    report_id INT AUTO_INCREMENT PRIMARY KEY,
+    post_id INT NOT NULL,
+    user_id INT NOT NULL,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE KEY uk_post_user (post_id, user_id),
+    FOREIGN KEY (post_id) REFERENCES Posts(post_id) ON DELETE CASCADE,
+    FOREIGN KEY (user_id) REFERENCES Users(user_id)
+);
+
+-- ---------- post_reports : 신고 사유 카테고리 컬럼 추가 ----------
+ALTER TABLE post_reports
+    ADD COLUMN reason ENUM('spam', 'illegal', 'abuse', 'privacy', 'other') NOT NULL DEFAULT 'other',
+    ADD COLUMN reason_detail VARCHAR(255);
+
+-- ---------- Users : 커뮤니티 제재(정지) 기능용 컬럼 추가 ----------
+ALTER TABLE Users
+    ADD COLUMN status ENUM('active', 'suspended', 'banned') DEFAULT 'active',
+    ADD COLUMN suspended_until DATETIME NULL;
+
+-- ---------- user_sanctions : 회원 제재 이력 ----------
+CREATE TABLE user_sanctions (
+    sanction_id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    post_id INT,
+    post_title VARCHAR(255),
+    sanction_type ENUM('suspend_3d', 'suspend_7d', 'permanent') NOT NULL,
+    suspended_until DATETIME,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES Users(user_id)
+);
+
+-- ---------- comment_reports : 댓글 신고 ----------
+CREATE TABLE comment_reports (
+    report_id INT AUTO_INCREMENT PRIMARY KEY,
+    comment_id INT NOT NULL,
+    user_id INT NOT NULL,
+    reason ENUM('spam', 'illegal', 'abuse', 'privacy', 'other') NOT NULL DEFAULT 'other',
+    reason_detail VARCHAR(255),
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE KEY uk_comment_user (comment_id, user_id),
+    FOREIGN KEY (comment_id) REFERENCES Comments(comment_id) ON DELETE CASCADE,
+    FOREIGN KEY (user_id) REFERENCES Users(user_id)
+);
+
+-- ---------- user_sanctions : 댓글 제재 스냅샷 컬럼 추가 ----------
+ALTER TABLE user_sanctions
+    ADD COLUMN comment_id INT AFTER post_title,
+    ADD COLUMN comment_content TEXT AFTER comment_id;
+
+-- ---------- user_sanctions : 관리자 제재 사유 컬럼 추가 ----------
+ALTER TABLE user_sanctions
+    ADD COLUMN admin_reason VARCHAR(255) AFTER comment_content;
