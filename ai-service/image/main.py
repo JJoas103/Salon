@@ -64,13 +64,34 @@ def _openai_edit(
     }
 
     llm = get_image_llm()
-    answer = llm.bind_tools([image_tool]).invoke([{"role": "user", "content": content}])
 
+    # tool_choice 를 주지 않으면 모델이 툴을 건너뛰고 말로만 답하는 턴이 섞인다.
+    # 그 턴은 이미지를 안 그리므로 10초대에 200 으로 끝나 성공처럼 보이지만 결과가 없다
+    # (실제로 그리면 20초는 넘는다). 이 화면은 이미지를 받으러 온 것이므로 툴을 강제한다.
+    answer = llm.bind_tools(
+        [image_tool],
+        tool_choice={"type": "image_generation"},
+    ).invoke([{"role": "user", "content": content}])
+
+    reasons: list[str] = []
     for block in answer.content_blocks:
-        if block.get("type") == "image" and block.get("base64"):
-            return block["base64"], block.get("mime_type") or "image/png"
+        kind = block.get("type")
+        if kind == "image":
+            if block.get("base64"):
+                return block["base64"], block.get("mime_type") or "image/png"
+            # 툴은 돌았는데 결과가 비어 있는 경우 — 대개 moderation 에 걸린 것
+            status = (block.get("extras") or {}).get("status")
+            reasons.append(f"이미지 블록 status={status}")
+        elif kind == "text" and block.get("text", "").strip():
+            # 모델이 거부했다면 그 이유가 여기 들어 있다
+            reasons.append(block["text"].strip())
 
-    raise RuntimeError("모델 응답에 생성된 이미지가 없습니다")
+    # 이유를 안 남기면 로그에 200 OK 만 찍혀 원인을 못 찾는다.
+    # 라우터가 브라우저로는 일반 문구만 내보내므로 여기서는 구체적으로 적어도 된다.
+    raise RuntimeError(
+        "모델 응답에 생성된 이미지가 없습니다: "
+        + (" / ".join(reasons) if reasons else "이미지도 설명도 없는 빈 응답")
+    )
 
 
 # ── 로컬 백엔드 (stable-diffusion.cpp sd-server) ──────────────────────────────
