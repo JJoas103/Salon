@@ -17,6 +17,12 @@
 /package.json
 /package-lock.json
 
+# Claude Code 로컬 설정 — 허용 규칙에 DB 비밀번호 같은 로컬 값이 들어간다
+/.claude/
+
+# Python 바이트코드 (sql/tools, ai-service 등)
+__pycache__/
+
 # OS
 Thumbs.db
 .DS_Store
