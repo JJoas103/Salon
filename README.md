@@ -10,10 +10,14 @@
 [<img src="https://img.shields.io/badge/인원-6명-blue?style=flat"/>](#-팀원-및-역할)
 [<img src="https://img.shields.io/badge/release-v1.0--team-yellow?style=flat"/>](https://github.com/JJoas103/Salon/releases/tag/v1.0-team)
 
-[🎬 시연 영상](#) · [📑 발표 자료](docs/HAIR-RESERVE-presentation.pdf) · [🏷 팀 최종 버전 v1.0-team](https://github.com/JJoas103/Salon/tree/v1.0-team)
+[🏷 팀 최종 버전 v1.0-team](https://github.com/JJoas103/Salon/tree/v1.0-team)
+<!-- TODO: 영상 링크·발표 자료 PDF 가 준비되면 위 줄 앞에 복구
+[🎬 시연 영상](#) · [📑 발표 자료](docs/HAIR-RESERVE-presentation.pdf) ·
+-->
 
-<!-- TODO: 예약 → 결제 흐름 GIF 1장 (docs/images 에 넣고 경로 수정) -->
+<!-- TODO: 예약 → 결제 흐름 GIF 를 docs/images 에 넣은 뒤 주석 해제
 <img src="docs/images/reservation-flow.gif" width="560"/>
+-->
 
 </div>
 
