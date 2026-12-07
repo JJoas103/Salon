@@ -8,9 +8,9 @@
 
 [<img src="https://img.shields.io/badge/프로젝트 기간-2026.06.15~2026.08.21-green?style=flat"/>]()
 [<img src="https://img.shields.io/badge/인원-6명-blue?style=flat"/>](#-팀원-및-역할)
-[<img src="https://img.shields.io/badge/release-v1.0--team-yellow?style=flat"/>](https://github.com/JJoas103/Salon/releases/tag/v1.0-team)
+[<img src="https://img.shields.io/badge/release-v1.0--soldesk-yellow?style=flat"/>](https://github.com/JJoas103/Salon/releases/tag/v1.0-soldesk)
 
-[🏷 팀 최종 버전 v1.0-team](https://github.com/JJoas103/Salon/tree/v1.0-team)
+[🏷 팀 최종 버전 v1.0-soldesk](https://github.com/JJoas103/Salon/tree/v1.0-soldesk)
 <!-- TODO: 영상 링크·발표 자료 PDF 가 준비되면 위 줄 앞에 복구
 [🎬 시연 영상](#) · [📑 발표 자료](docs/HAIR-RESERVE-presentation.pdf) ·
 -->
@@ -252,5 +252,5 @@ mvn clean package -DskipTests
 ## 📅 진행 이력
 | 기간 | 내용 |
 |---|---|
-| 2026.06.15 ~ 2026.08.21 | 6인 팀 프로젝트 ([v1.0-team](https://github.com/JJoas103/Salon/releases/tag/v1.0-team)) |
+| 2026.06.15 ~ 2026.08.21 | 6인 팀 프로젝트 ([v1.0-soldesk](https://github.com/JJoas103/Salon/releases/tag/v1.0-soldesk)) |
 | 2026.12 ~ | 유지보수 및 기능 개선 ([향후 개선 방향](#-향후-개선-방향)) |
